@@ -8,24 +8,24 @@
 `setnx key value` 就是在key不存在时，将key的string值设为value，如果返回1，表示key设置成功；返回0，表示设置失败。  
 `getset key value` 将key设置为value，并且同时返回该key所关联的old value。如果key不存在，返回null。  
 
-对于studentList.lock，我们先使用setnx对其进行操作  
-* 如果返回1，则表明我们获得了锁，该锁的value可以是Date.now() + expireTime。然后我们就可以操作该锁对应的敏感资源了
-* 如果返回0，则表明该锁被别人占用，那么我们需要进行下一步判断，因为占用该锁的client可能已经异常退出，死锁
-  * 于是我们get studentList.lock获得该锁的内容，这是设置该锁的client所设置的时间戳oldtime1，如果该oldtime1 > Date.now()，表明该锁还未过期，我们需要继续等待
-  * 如果oldtime1 < Date.now()，表明该锁已经过期，需要下一步操作(注意，操作这一步可能同时存在多个client)
-    * 调用getset给锁设置一个新value，值为newtime，并获取其old value，值为oldtime2
-      * 如果oldtime1 == oldtime2，表明获得锁成功
-      * 如果oldtime2为null，表明lock被删掉了，我们可以尝试重新创建锁
-        * setnx 如果返回1，成功获得锁，如果返回0可以选择放弃或者继续尝试
+对于`studentList.lock`，我们先使用`setnx`对其进行操作  
+* 如果返回1，则表明我们获得了锁，该锁的`value`可以是`Date.now() + expireTime`。然后我们就可以操作该锁对应的敏感资源了
+* 如果返回0，则表明该锁被别人占用，那么我们需要进行下一步判断，因为占用该锁的`client`可能已经异常退出，死锁
+  * 于是我们`get studentList.lock`获得该锁的内容，这是设置该锁的`client`所设置的时间戳`oldtime1`，如果该`oldtime1 > Date.now()`，表明该锁还未过期，我们需要继续等待
+  * 如果`oldtime1 < Date.now()`，表明该锁已经过期，需要下一步操作(注意，操作这一步可能同时存在多个`client`)
+    * 调用getset给锁设置一个新`value`，值为`newtime`，并获取其`old value`，值为`oldtime2`
+      * 如果`oldtime1 == oldtime2`，表明获得锁成功
+      * 如果`oldtime2`为`null`，表明`lock`被删掉了，我们可以尝试重新创建锁
+        * `setnx` 如果返回1，成功获得锁，如果返回0可以选择放弃或者继续尝试
 
-参考资料：
-http://blog.csdn.net/ugg/article/details/41894947
-http://www.blogjava.net/caojianhua/archive/2013/01/28/394847.html
-WarLock:
-https://github.com/thedeveloper/warlock
-https://engineering.gosquared.com/distributed-locks-using-redis
-RedLock:
-http://antirez.com/news/77
-http://redis.io/topics/distlock
+参考资料：  
+http://blog.csdn.net/ugg/article/details/41894947  
+http://www.blogjava.net/caojianhua/archive/2013/01/28/394847.html  
+WarLock:  
+https://github.com/thedeveloper/warlock  
+https://engineering.gosquared.com/distributed-locks-using-redis  
+RedLock:  
+http://antirez.com/news/77  
+http://redis.io/topics/distlock  
 
 
