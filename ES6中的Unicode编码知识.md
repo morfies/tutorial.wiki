@@ -94,3 +94,7 @@ es6原生并没有支持一种方式可以决定一个字符串有多少码点�
     }
     console.log(codePointLength("abc"));         //3
     console.log(codePointLength("🐔bc"));        //3   
+
+
+参考资料：
+本文主要参考 **Understanding ECMAScript 6** 一书的内容
